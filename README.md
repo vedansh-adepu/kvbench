@@ -90,6 +90,7 @@ JSON/HF config -> strict validation -> shared cache geometry
                          supplied startup log -> comparison
 ```
 
+A module-level diagram is in [architecture](docs/architecture.md).
 The [model](docs/model.md), [weights/static model](docs/static-model.md),
 [budget](docs/budget.md) and [scheduler](docs/scheduler.md) explain the formulas.
 Scheduler peaks represent active pool occupancy; a serving engine may preallocate
