@@ -10,6 +10,32 @@ predictions with a supplied vLLM startup log. Arrival patterns change pool
 occupancy and preemptions. It is a planning model, not an inference engine or a
 hardware benchmark. **Calibration evidence is pending.**
 
+## Architecture
+
+```mermaid
+flowchart TD
+  cli["CLI<br/>src/main.cpp (CLI11)<br/>budget · simulate · schedule · sweep · compare · graph · import-hf · calibrate"]
+  config["Config loading &amp; validation<br/>src/planner_config.cpp, src/json.cpp<br/>schema v2 (v1 with warnings), strict units"]
+  memory["Cache geometry<br/>src/memory.cpp<br/>checked uint64 bytes, MHA/GQA/MQA/MLA, sliding, quant metadata"]
+  budget["Weights &amp; budget<br/>src/static_model.cpp, src/budget.cpp<br/>resident weights, overheads, whole-block pool, static worst case"]
+  sched["Continuous-batching scheduler<br/>src/scheduling.cpp<br/>decode-first, FCFS chunked prefill, recompute preemption"]
+  integ["Integration<br/>src/integration.cpp<br/>HF config import, vLLM startup-log parse &amp; compare"]
+  out["Output<br/>src/output.cpp<br/>text · JSON · Markdown · CSV · Mermaid, JSONL events"]
+
+  cli --> config
+  cli --> integ
+  integ -->|HF architecture| config
+  config --> memory
+  memory --> budget
+  budget --> sched
+  budget -->|predictions| integ
+  budget --> out
+  sched --> out
+  integ --> out
+```
+
+Details: see docs/architecture.md.
+
 ## Why I built it
 
 I needed to size KV-cache capacity before provisioning GPUs, and the math I kept
